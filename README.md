@@ -11,8 +11,32 @@ Aplicacao web para recomendacao de produtos com TensorFlow.js no front e suporte
 ## Requisitos
 
 - Node.js 20+
+- Docker / Docker Compose
 - Postgres 14+
 - Extensao `pgvector` instalada no servidor Postgres
+
+## Banco Postgres (Docker)
+
+O banco utilizado no projeto e **Postgres com pgvector**, criado via Docker.
+
+Arquivo de provisionamento:
+
+- `server/docker-compose.yml`
+
+Comandos para criar e subir o banco:
+
+```bash
+cd server
+docker compose up -d
+docker compose ps
+```
+
+Comandos para parar/remover o container:
+
+```bash
+cd server
+docker compose down
+```
 
 ## Configuracao
 
@@ -24,13 +48,19 @@ npm install
 
 2. Crie um arquivo `.env` na raiz (pode copiar de `.env.example`).
 
-3. Suba o frontend:
+3. Crie o schema no banco:
+
+```bash
+psql -h localhost -p 5432 -U postgres -d banco_teste_Pos -f server/sql/init_schema.sql
+```
+
+4. Suba o frontend:
 
 ```bash
 npm start
 ```
 
-4. Em outro terminal, suba a API:
+5. Em outro terminal, suba a API:
 
 ```bash
 npm run start:api
@@ -57,7 +87,7 @@ npm run start:api
 curl -X POST http://localhost:4000/api/db/init
 ```
 
-2. Executar script SQL completo no banco (DBeaver ou psql):
+2. Executar script SQL completo no banco (DBeaver ou psql), se ainda nao tiver executado:
 
 ```bash
 psql -h localhost -p 5432 -U postgres -d seu_banco -f server/sql/init_schema.sql
