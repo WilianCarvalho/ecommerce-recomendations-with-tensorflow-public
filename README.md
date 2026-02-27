@@ -5,8 +5,8 @@ Aplicacao web para recomendacao de produtos com TensorFlow.js no front e suporte
 ## Estrutura
 
 - `src/` - Frontend (controllers, views e services)
-- `data/` - Dados locais de usuarios e produtos
 - `server/` - API Express para Postgres + pgvector
+- `server/sql/init_schema.sql` - Script SQL para criar tabelas, funcao e trigger de embeddings
 
 ## Requisitos
 
@@ -40,7 +40,6 @@ npm run start:api
 
 - `GET /api/health`
 - `POST /api/db/init`
-- `POST /api/products/sync`
 - `GET /api/products`
 - `POST /api/products/rebuild-embeddings`
 - `GET /api/users`
@@ -48,7 +47,6 @@ npm run start:api
 - `POST /api/users`
 - `POST /api/users/:id/purchases`
 - `DELETE /api/users/:id/purchases/:productId`
-- `POST /api/users/sync`
 - `POST /api/recommendations`
 
 ### Fluxo recomendado
@@ -59,13 +57,21 @@ npm run start:api
 curl -X POST http://localhost:4000/api/db/init
 ```
 
-2. Sincronizar `data/products.json` para o Postgres (gera e salva embeddings):
+2. Executar script SQL completo no banco (DBeaver ou psql):
 
 ```bash
-curl -X POST http://localhost:4000/api/products/sync
+psql -h localhost -p 5432 -U postgres -d seu_banco -f server/sql/init_schema.sql
 ```
 
-3. O frontend passa a consultar `POST /api/recommendations` automaticamente ao selecionar usuario.
+3. Carregar dados de produtos/usuarios via ETL diretamente no banco.
+
+4. Se precisar forcar recalculo global dos vetores:
+
+```bash
+curl -X POST http://localhost:4000/api/products/rebuild-embeddings
+```
+
+5. O frontend consulta produtos e recomendacoes pelo banco automaticamente.
 
 ## SQL util (manual)
 

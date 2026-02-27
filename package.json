@@ -5,7 +5,7 @@
     "main": "index.js",
     "type": "module",
     "scripts": {
-        "start": "browser-sync -w . --server --files \"index.html, data/*.json, src/**/*.js\" --port 3000",
+        "start": "browser-sync -w . --server --files \"index.html, src/**/*.js\" --port 3000",
         "start:api": "node server/index.js",
         "test": "echo \"Error: no test specified\" && exit 1"
     },

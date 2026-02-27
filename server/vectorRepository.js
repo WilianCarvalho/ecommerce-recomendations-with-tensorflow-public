@@ -206,7 +206,7 @@ export async function getStoredSchema() {
 export async function recommendProducts({ purchases, topK = 5 }) {
     const schema = await getStoredSchema();
     if (!schema) {
-        throw new Error('Schema vetorial nao encontrado. Rode /api/products/sync antes.');
+        throw new Error('Schema vetorial nao encontrado. Rode /api/products/rebuild-embeddings ou insira produtos no banco.');
     }
 
     const userVector = encodeUserFromPurchases(purchases, schema);

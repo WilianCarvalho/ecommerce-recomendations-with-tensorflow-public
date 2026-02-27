@@ -1,13 +1,9 @@
 ﻿import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
-import { fileURLToPath } from 'node:url';
-import { dirname, join } from 'node:path';
-import { readFile } from 'node:fs/promises';
 import { closePool } from './db.js';
 import {
     initVectorDatabase,
-    upsertProducts,
     rebuildProductEmbeddings,
     recommendProducts,
     getProductsFromDatabase,
@@ -19,11 +15,8 @@ import {
     createUser,
     addPurchase,
     removePurchase,
-    replaceUsers,
 } from './userRepository.js';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
 const app = express();
 const port = Number(process.env.API_PORT ?? 4000);
 
@@ -44,36 +37,6 @@ app.post('/api/db/init', async (_req, res) => {
         res.json({
             ok: true,
             message: 'Banco vetorial inicializado com sucesso.',
-        });
-    } catch (error) {
-        res.status(500).json({
-            ok: false,
-            error: error.message,
-        });
-    }
-});
-
-async function loadProductsFromFile() {
-    const dataPath = join(__dirname, '..', 'data', 'products.json');
-    const file = await readFile(dataPath, 'utf8');
-    return JSON.parse(file);
-}
-
-async function loadUsersFromFile() {
-    const dataPath = join(__dirname, '..', 'data', 'users.json');
-    const file = await readFile(dataPath, 'utf8');
-    return JSON.parse(file);
-}
-
-app.post('/api/products/sync', async (_req, res) => {
-    try {
-        const products = await loadProductsFromFile();
-        const schema = await upsertProducts(products);
-        res.json({
-            ok: true,
-            total: products.length,
-            vectorDimensions: 1 + schema.categories.length + schema.colors.length,
-            schema,
         });
     } catch (error) {
         res.status(500).json({
@@ -208,24 +171,6 @@ app.delete('/api/users/:id/purchases/:productId', async (req, res) => {
 
         const user = await removePurchase({ userId, productId });
         return res.json({ ok: true, user });
-    } catch (error) {
-        return res.status(500).json({
-            ok: false,
-            error: error.message,
-        });
-    }
-});
-
-app.post('/api/users/sync', async (_req, res) => {
-    try {
-        const users = await loadUsersFromFile();
-        const syncedUsers = await replaceUsers(users);
-
-        return res.json({
-            ok: true,
-            total: syncedUsers.length,
-            users: syncedUsers,
-        });
     } catch (error) {
         return res.status(500).json({
             ok: false,

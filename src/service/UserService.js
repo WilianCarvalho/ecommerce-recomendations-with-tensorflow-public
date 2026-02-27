@@ -8,24 +8,11 @@
 
     async getDefaultUsers() {
         try {
-            let users = await this.#fetchUsersFromApi();
-
-            if (!users.length) {
-                const syncResponse = await fetch(`${this.#apiBaseUrl}/api/users/sync`, {
-                    method: 'POST',
-                });
-                if (!syncResponse.ok) throw new Error('Falha ao sincronizar usuarios padrao');
-
-                users = await this.#fetchUsersFromApi();
-            }
-
+            const users = await this.#fetchUsersFromApi();
             this.#setStorage(users);
             return users;
         } catch (_error) {
-            const response = await fetch('./data/users.json');
-            const users = await response.json();
-            this.#setStorage(users);
-            return users;
+            return this.#getStorage();
         }
     }
 
